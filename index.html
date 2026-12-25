@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShiftFlow — Shift Schedule &amp; Exchange</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auth View -->
+  <div id="authView" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <h1>ShiftFlow</h1>
+      </div>
+      <p class="auth-sub">Manage schedules, request shift exchanges, and approve swaps in one place.</p>
+
+      <div class="tabs" role="tablist">
+        <button id="loginTab" class="tab active" type="button">Login</button>
+        <button id="registerTab" class="tab" type="button">Register</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" placeholder="divya@demo.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="••••" required />
+        </div>
+        <p id="loginError" class="form-error hidden"></p>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden">
+        <div class="field">
+          <label for="regName">Full Name</label>
+          <input id="regName" type="text" placeholder="e.g., Priya Nair" required />
+        </div>
+        <div class="field">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" type="email" placeholder="priya@demo.com" required />
+        </div>
+        <div class="field">
+          <label for="regPassword">Password</label>
+          <input id="regPassword" type="password" placeholder="Choose a password" required />
+        </div>
+        <div class="field">
+          <label for="regRole">Role</label>
+          <select id="regRole">
+            <option value="employee">Employee</option>
+            <option value="manager">Manager</option>
+          </select>
+        </div>
+        <p id="regError" class="form-error hidden"></p>
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+      </form>
+
+      <div class="demo-box">
+        <strong>Demo accounts (password: <code>1234</code>):</strong>
+        <div class="demo-list">
+          <span>Manager: <code>manager@demo.com</code></span>
+          <span>Employee: <code>divya@demo.com</code></span>
+          <span>Employee: <code>alex@demo.com</code></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App View -->
+  <div id="appView" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <div>
+          <h1>ShiftFlow</h1>
+          <span class="topbar-sub" id="welcomeText">Welcome</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="roleBadge" class="role-badge">Employee</span>
+        <button id="logoutBtn" class="btn btn-secondary" type="button">Logout</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Dashboard sections">
+      <button class="nav-tab active" data-section="dashboard" type="button">Dashboard</button>
+      <button class="nav-tab" data-section="schedule" type="button">Shift Schedule</button>
+      <button class="nav-tab" data-section="exchange" type="button">Exchange Request</button>
+      <button class="nav-tab manager-only hidden" data-section="approvals" type="button">
+        Approvals <span id="pendingCountBadge" class="count-pill hidden">0</span>
+      </button>
+    </nav>
+
+    <!-- Dashboard Section -->
+    <section id="section-dashboard" class="section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label" id="stat1Label">My Shifts</span>
+          <span class="stat-value" id="stat1Value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pending Requests</span>
+          <span class="stat-value" id="stat2Value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Approved Swaps</span>
+          <span class="stat-value" id="stat3Value">0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Upcoming Shifts</h2>
+          <button class="btn btn-secondary btn-sm" type="button" data-goto="schedule">View Full Schedule</button>
+        </div>
+        <div id="dashboardShifts" class="table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Recent Exchange Activity</h2>
+        </div>
+        <div id="dashboardActivity"></div>
+      </div>
+    </section>
+
+    <!-- Schedule Section -->
+    <section id="section-schedule" class="section hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Shift Schedule</h2>
+          <div class="filters">
+            <select id="scheduleFilter" aria-label="Filter schedule">
+              <option value="ALL">All Employees</option>
+              <option value="MINE">My Shifts Only</option>
+            </select>
+          </div>
+        </div>
+        <div id="scheduleTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Exchange Request Section -->
+    <section id="section-exchange" class="section hidden">
+      <div class="two-col">
+        <div class="card">
+          <h2>Request Shift Exchange</h2>
+          <form id="exchangeForm">
+            <div class="field">
+              <label for="myShiftSelect">Your Shift to Swap</label>
+              <select id="myShiftSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="targetShiftSelect">Swap With (Colleague's Shift)</label>
+              <select id="targetShiftSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="exchangeReason">Reason</label>
+              <div class="label-row">
+                <span></span>
+                <button id="draftReasonBtn" type="button" class="link-btn">Draft reason with AI</button>
+              </div>
+              <textarea id="exchangeReason" rows="3" placeholder="e.g., Doctor appointment, family event" required></textarea>
+            </div>
+            <p id="exchangeMsg" class="form-msg hidden"></p>
+            <button type="submit" class="btn btn-primary btn-full">Submit Exchange Request</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>My Requests</h2>
+          <div id="myRequestsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Manager Approvals Section -->
+    <section id="section-approvals" class="section hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Manager Approval Queue</h2>
+        </div>
+        <div id="approvalsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
